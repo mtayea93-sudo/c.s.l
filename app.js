@@ -313,6 +313,10 @@ function renderDistributor() {
     <div class="stats">
       <div class="stat blue"><div class="v">${META.labs.length}</div><div class="l">معمل مشترك</div></div>
       <div class="stat green"><div class="v">${META.labs.filter(l => l.active).length}</div><div class="l">نشط</div></div>
+      <div class="stat"><div class="v">${(window.CSL_VISITS||{}).total||0}</div><div class="l">مرات فتح الموقع (الجهاز ده)</div></div>
+      <div class="stat"><div class="v">${(window.CSL_VISITS||{}).today||0}</div><div class="l">زيارة النهاردة (الجهاز ده)</div></div>
+      <div class="stat"><div class="v" id="cslCloudTotal">…</div><div class="l">كل الزيارات من كل الأجهزة (السحابة)</div></div>
+      <div class="stat"><div class="v" id="cslCloudVids">…</div><div class="l">زائر مختلف (السحابة)</div></div>
     </div>
     <div class="card"><h3>➕ إنشاء معمل جديد</h3>
       <div class="toolbar">
@@ -343,6 +347,18 @@ function renderDistributor() {
   </div>`;
   updateSyncBadge();
   distScanOrphans();
+  /* عداد الزيارات من السحابة */
+  try {
+    if (window.CLOUD && CLOUD.ready && CLOUD.fb) {
+      CLOUD.fb.ref('csl/visits').once('value').then(function (s) {
+        var v = s.val();
+        var t = document.getElementById('cslCloudTotal');
+        var w = document.getElementById('cslCloudVids');
+        if (t) t.textContent = v && v.total ? v.total : '0';
+        if (w) w.textContent = v && v.vids ? Object.keys(v.vids).length : '0';
+      }).catch(function () {});
+    }
+  } catch (e) {}
 }
 
 /* فحص المعاملات السحابية الموجودة في السحابة بس ومش متسجلة في قايمة الموزّع — واستعادتها بكود جديد (إصلاح 2026-11-19) */
