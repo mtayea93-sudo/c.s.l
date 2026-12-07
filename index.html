@@ -4,8 +4,21 @@
 <!-- 🔄 تحديث إجباري: أي جهاز يفتح نسخة قديمة بيتحدّث فوراً -->
 <script>
 (function () {
-  var V = 'csl-2026-11-20';
+  var V = 'csl-2026-12-07a';
   window.APP_VERSION = V;
+/* عداد زيارات الموقع: محلي على الجهاز (السحابة بتتعد من cloud.js بعد الدخول المجهول) */
+window.CSL_VISITS = (function () {
+  try {
+    var v = JSON.parse(localStorage.getItem('csl_visits') || 'null') || { total: 0, today: 0, day: '', first: '' };
+    var d = new Date();
+    var day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    if (v.day !== day) { v.today = 0; v.day = day; }
+    v.total = (v.total || 0) + 1; v.today = (v.today || 0) + 1;
+    if (!v.first) v.first = d.toISOString();
+    localStorage.setItem('csl_visits', JSON.stringify(v));
+    return v;
+  } catch (e) { return { total: 0, today: 0, first: '' }; }
+})();
   function nukedReload() {
     if (window.__nuking) return; window.__nuking = true;
     if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); });
@@ -206,8 +219,8 @@ tr:nth-child(even) td{background:#f8fafd}
 <script src="lab-data.js"></script>
 <script src="security.js"></script>
 <script src="cloud.js"></script>
-<script src="app.js?v=csl-2026-11-20"></script>
-<script src="payroll.js?v=csl-2026-11-20"></script>
+<script src="app.js?v=csl-2026-12-07a"></script>
+<script src="payroll.js?v=csl-2026-12-07a"></script>
 <script src="labops.js"></script>
 <script src="blood.js?v=csl-2026-10-12e"></script>
 <script src="https://m-tayea.mtayea.com/signature/mtayea-signature.js"></script>
