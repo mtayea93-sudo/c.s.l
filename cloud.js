@@ -86,11 +86,22 @@
     tryAuth(0);
   };
 
+  /* عداد زيارات الموقع على مستوى كل الأجهزة — بيفشل بصمت لو القواعد مسمحاش */
+  function countVisit() {
+    try {
+      CLOUD.fb.ref('csl/visits/total').transaction(function (n) { return (n || 0) + 1; }).catch(function () {});
+      var vid = localStorage.getItem('csl_vid');
+      if (!vid) { vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('csl_vid', vid); }
+      CLOUD.fb.ref('csl/visits/vids/' + vid).set(true).catch(function () {});
+    } catch (e) {}
+  }
+
   /* دخول مجهول مع 3 محاولات — لو الشبكة مش بتوصل لجوجل نشتغل محلي بالكامل */
   function tryAuth(n) {
     const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('auth-timeout')), 20000));
     Promise.race([firebase.auth().signInAnonymously(), timeout]).then(() => {
       CLOUD.authed = true; CLOUD.ready = true;
+      try { countVisit(); } catch (e) {}
       startListeners();
     }).catch(e => {
       console.warn('cloud auth:', e && e.code);
